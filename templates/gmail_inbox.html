@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishShield AI – Gmail Security</title>
+  <!-- NOTE: style.css link removed — all styles are inline below.
+       Your old style.css was causing the <!DOCTYPE to render as
+       visible text because the CSS file had a parse error or
+       was returning HTML (e.g. a Flask error page). If you want
+       to re-add an external CSS file, first check style.css is valid. -->
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f1117;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 32px;
+      background: #161b27;
+      border-bottom: 1px solid #1e2535;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.5px;
+    }
+
+    .logout-btn {
+      background: #ef4444;
+      color: white;
+      padding: 8px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .logout-btn:hover { background: #dc2626; }
+
+    /* ── MAIN ── */
+    .main-container { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+
+    /* ── STAT CARDS ── */
+    .dashboard-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: #161b27;
+      border: 1px solid #1e2535;
+      border-radius: 12px;
+      padding: 22px 24px;
+      border-top: 3px solid;
+      transition: transform 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); }
+
+    .card h3 {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .high-card   { border-top-color: #ef4444; }
+    .high-card p { color: #ef4444; }
+    .medium-card   { border-top-color: #f59e0b; }
+    .medium-card p { color: #f59e0b; }
+    .low-card   { border-top-color: #22c55e; }
+    .low-card p { color: #22c55e; }
+    .total-card   { border-top-color: #38bdf8; }
+    .total-card p { color: #38bdf8; }
+
+    /* ── ALERT BANNER ── */
+    .alert-banner {
+      background: rgba(245,158,11,0.08);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-left: 4px solid #f59e0b;
+      border-radius: 8px;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      display: none;
+    }
+    .alert-banner.show { display: flex; align-items: center; gap: 10px; }
+    .alert-banner strong { color: #f59e0b; }
+
+    /* ── FILTER BAR ── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-bar span {
+      font-size: 12px;
+      color: #64748b;
+      margin-right: 4px;
+    }
+
+    .filter-btn {
+      font-size: 12px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 1px solid #1e2535;
+      background: none;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.5px;
+    }
+    .filter-btn:hover,
+    .filter-btn.active { border-color: #38bdf8; color: #38bdf8; background: rgba(56,189,248,0.06); }
+    .filter-btn.f-high.active  { border-color: #ef4444; color: #ef4444; background: rgba(239,68,68,0.06); }
+    .filter-btn.f-med.active   { border-color: #f59e0b; color: #f59e0b; background: rgba(245,158,11,0.06); }
+
+    /* ── TABLE ── */
+    .table-container {
+      background: #161b27;
+      border: 1px solid #1e2535;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .table-header-bar {
+      padding: 16px 20px;
+      border-bottom: 1px solid #1e2535;
+      font-size: 13px;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+    thead th {
+      background: #1a2030;
+      padding: 11px 16px;
+      text-align: left;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #475569;
+      border-bottom: 1px solid #1e2535;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #1a2030;
+      transition: background 0.12s;
+    }
+    tbody tr:hover { background: rgba(255,255,255,0.025); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr.row-high   { background: rgba(239,68,68,0.04); }
+    tbody tr.row-medium { background: rgba(245,158,11,0.03); }
+
+    td { padding: 13px 16px; vertical-align: top; }
+
+    /* Sender cell */
+    .sender-wrap .name { font-weight: 600; font-size: 13px; }
+    .sender-wrap .addr {
+      font-size: 11px;
+      color: #475569;
+      margin-top: 2px;
+      font-family: monospace;
+      word-break: break-all;
+    }
+
+    /* Subject cell */
+    .subject-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-weight: 500;
+      display: block;
+    }
+    .subject-link:hover { color: #38bdf8; }
+
+    .signal-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+
+    .tag {
+      font-size: 9px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .tag-urgent  { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+    .tag-spoof   { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+    .tag-suspect { background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
+
+    /* Prediction badge */
+    .prediction {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      display: inline-block;
+    }
+    .phishing   { background: rgba(239,68,68,0.12);  color: #ef4444; border: 1px solid rgba(239,68,68,0.25); }
+    .suspicious { background: rgba(245,158,11,0.12); color: #f59e0b; border: 1px solid rgba(245,158,11,0.25); }
+    .legitimate { background: rgba(34,197,94,0.12);  color: #22c55e; border: 1px solid rgba(34,197,94,0.25); }
+
+    /* Threat badge */
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+      display: inline-block;
+    }
+    .high   { background: #ef4444; color: white; }
+    .medium { background: #f59e0b; color: black; }
+    .low    { background: #22c55e; color: black; }
+    .safe   { background: #1e2535; color: #475569; border: 1px solid #2d3748; }
+
+    /* Risk bar */
+    .risk-cell { min-width: 130px; }
+    .risk-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .risk-pct { font-size: 12px; font-weight: 600; font-family: monospace; }
+    .risk-bar  { height: 5px; background: #1e2535; border-radius: 3px; overflow: hidden; }
+    .risk-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+
+    /* Reasons (collapsible) */
+    .reasons-row td {
+      padding: 0 16px;
+      border-bottom: 1px solid #1a2030;
+    }
+    .reasons-inner {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.2s;
+    }
+    .reasons-inner.open {
+      max-height: 300px;
+      padding: 10px 0 14px;
+    }
+    .reasons-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .reasons-list li {
+      font-size: 12px;
+      color: #94a3b8;
+      padding: 4px 10px;
+      background: #0f1117;
+      border-radius: 5px;
+      border-left: 3px solid #1e2535;
+    }
+    .reasons-list li.warn { border-left-color: #f59e0b; color: #fbbf24; }
+    .reasons-list li.danger { border-left-color: #ef4444; color: #fca5a5; }
+
+    .expand-btn {
+      background: none;
+      border: none;
+      color: #475569;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.15s;
+    }
+    .expand-btn:hover { color: #38bdf8; }
+
+    /* No results */
+    .no-results {
+      text-align: center;
+      padding: 40px;
+      color: #475569;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .dashboard-cards { grid-template-columns: repeat(2, 1fr); }
+      td:nth-child(2) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🛡️ PhishShield AI – Gmail Security</h1>
+  <a href="/logout" class="logout-btn">Sign Out</a>
+</div>
+
+<div class="main-container">
+
+  <!-- STAT CARDS -->
+  <div class="dashboard-cards">
+    <div class="card high-card">
+      <h3>High Risk</h3>
+      <p>{{ high }}</p>
+    </div>
+    <div class="card medium-card">
+      <h3>Medium Risk</h3>
+      <p>{{ medium }}</p>
+    </div>
+    <div class="card low-card">
+      <h3>Low / Safe</h3>
+      <p>{{ low }}</p>
+    </div>
+    <div class="card total-card">
+      <h3>Total Scanned</h3>
+      <p>{{ total }}</p>
+    </div>
+  </div>
+
+  <!-- ALERT BANNER (shows only if high > 0) -->
+  {% if high > 0 %}
+  <div class="alert-banner show">
+    <span style="font-size:18px">⚠️</span>
+    <div>
+      <strong>{{ high }} high-risk email{{ 's' if high > 1 else '' }} detected</strong>
+      — Review flagged emails below immediately.
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <span>Filter:</span>
+    <button class="filter-btn active" onclick="filterRows('ALL', this)">All ({{ total }})</button>
+    <button class="filter-btn f-high" onclick="filterRows('HIGH', this)">High ({{ high }})</button>
+    <button class="filter-btn f-med"  onclick="filterRows('MEDIUM', this)">Medium ({{ medium }})</button>
+    <button class="filter-btn"        onclick="filterRows('SAFE', this)">Safe ({{ low }})</button>
+  </div>
+
+  <!-- EMAIL TABLE -->
+  <div class="table-container">
+    <div class="table-header-bar">Email Threat Log</div>
+    <table id="emailTable">
+      <thead>
+        <tr>
+          <th>Sender</th>
+          <th>Receiver</th>
+          <th>Subject</th>
+          <th>Verdict</th>
+          <th>Threat</th>
+          <th>Risk Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for email in emails %}
+
+        {# Determine row highlight class #}
+        {% if email.threat == "HIGH" %}
+          {% set row_class = "row-high" %}
+        {% elif email.threat == "MEDIUM" %}
+          {% set row_class = "row-medium" %}
+        {% else %}
+          {% set row_class = "" %}
+        {% endif %}
+
+        {# Determine risk bar colour #}
+        {% if email.threat == "HIGH" %}
+          {% set bar_color = "#ef4444" %}
+        {% elif email.threat == "MEDIUM" %}
+          {% set bar_color = "#f59e0b" %}
+        {% else %}
+          {% set bar_color = "#22c55e" %}
+        {% endif %}
+
+        {# Detect signal tags from reasons #}
+        {% set reasons_text = email.reasons | join(' ') | lower %}
+
+        <!-- Main email row -->
+        <tr class="{{ row_class }}" data-threat="{{ email.threat }}">
+
+          <!-- Sender -->
+          <td>
+            <div class="sender-wrap">
+              <div class="name">
+                {{ email.sender.split('<')[0].strip() if '<' in email.sender else email.sender }}
+              </div>
+              {% if '<' in email.sender %}
+              <div class="addr">{{ email.sender.split('<')[1].replace('>', '').strip() }}</div>
+              {% endif %}
+            </div>
+          </td>
+
+          <!-- Receiver -->
+          <td>
+            <div class="addr" style="font-size:12px; color:#64748b;">{{ email.receiver }}</div>
+          </td>
+
+          <!-- Subject + signal tags + expand button -->
+          <td>
+            <a href="/gmail_email/{{ loop.index0 }}" class="subject-link">
+              {{ email.subject }}
+            </a>
+            <div class="signal-tags">
+              {% if 'urgent' in reasons_text or 'urgency' in reasons_text %}
+                <span class="tag tag-urgent">Urgency</span>
+              {% endif %}
+              {% if 'spoof' in reasons_text or 'self-send' in reasons_text %}
+                <span class="tag tag-spoof">Spoof</span>
+              {% endif %}
+              {% if 'suspicious' in email.classification | lower %}
+                <span class="tag tag-suspect">Suspicious</span>
+              {% endif %}
+            </div>
+            {% if email.reasons | length > 1 %}
+            <button class="expand-btn" onclick="toggleReasons({{ loop.index0 }})">
+              <span id="arrow-{{ loop.index0 }}">▶</span> Why this score
+            </button>
+            {% endif %}
+          </td>
+
+          <!-- Verdict -->
+          <td>
+            {% if email.classification == "PHISHING" %}
+              <span class="prediction phishing">PHISHING</span>
+            {% elif email.classification == "SUSPICIOUS" %}
+              <span class="prediction suspicious">SUSPICIOUS</span>
+            {% else %}
+              <span class="prediction legitimate">LEGITIMATE</span>
+            {% endif %}
+          </td>
+
+          <!-- Threat -->
+          <td>
+            {% if email.threat == "HIGH" %}
+              <span class="badge high">HIGH</span>
+            {% elif email.threat == "MEDIUM" %}
+              <span class="badge medium">MEDIUM</span>
+            {% elif email.threat == "LOW" %}
+              <span class="badge low">LOW</span>
+            {% else %}
+              <span class="badge safe">SAFE</span>
+            {% endif %}
+          </td>
+
+          <!-- Risk bar -->
+          <td class="risk-cell">
+            <div class="risk-top">
+              <span class="risk-pct" style="color:{{ bar_color }}">{{ email.score }}%</span>
+            </div>
+            <div class="risk-bar">
+              <div class="risk-fill"
+                   style="width:{{ email.score }}%; background:{{ bar_color }};"></div>
+            </div>
+          </td>
+
+        </tr>
+
+        <!-- Reasons expandable row -->
+        <tr class="reasons-row" data-threat="{{ email.threat }}">
+          <td colspan="6">
+            <div class="reasons-inner" id="reasons-{{ loop.index0 }}">
+              <ul class="reasons-list">
+                {% for reason in email.reasons %}
+                  <li class="
+                    {% if '⚠️' in reason or 'spoof' in reason | lower or 'self-send' in reason | lower %}danger
+                    {% elif 'urgent' in reason | lower or 'keyword' in reason | lower %}warn
+                    {% endif %}
+                  ">{{ reason }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </td>
+        </tr>
+
+        {% else %}
+        <tr><td colspan="6" class="no-results">No emails found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  // ── FILTER ──
+  function filterRows(level, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.querySelectorAll('tbody tr').forEach(row => {
+      if (level === 'ALL') {
+        row.style.display = '';
+        return;
+      }
+      const threat = row.dataset.threat || '';
+      // Show SAFE filter for LOW + SAFE
+      if (level === 'SAFE') {
+        row.style.display = (threat === 'LOW' || threat === 'SAFE') ? '' : 'none';
+      } else {
+        row.style.display = (threat === level) ? '' : 'none';
+      }
+    });
+  }
+
+  // ── EXPAND REASONS ──
+  function toggleReasons(idx) {
+    const box   = document.getElementById('reasons-' + idx);
+    const arrow = document.getElementById('arrow-' + idx);
+    const open  = box.classList.toggle('open');
+    arrow.textContent = open ? '▼' : '▶';
+  }
+</script>
+
+</body>
+</html>

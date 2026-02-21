@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Email Detail</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h2>Email Detail</h2>
+
+<div class="email-box">
+    <p><strong>Sender:</strong> {{ email[1] }}</p>
+    <p><strong>Subject:</strong> {{ email[2] }}</p>
+    <p><strong>Body:</strong></p>
+    <p>{{ email[3] }}</p>
+
+    <hr>
+
+    <h3>AI Threat Analysis</h3>
+    <p><strong>Threat Level:</strong> {{ threat }}</p>
+    <p><strong>Risk Score:</strong> {{ score }}%</p>
+
+    <p><strong>Reasons:</strong></p>
+    <ul>
+        {% for reason in reasons %}
+        <li>{{ reason }}</li>
+        {% endfor %}
+    </ul>
+
+    {% if threat == "HIGH" %}
+        <a href="/delete/{{ email[0] }}" class="delete-btn">Delete This Email</a>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

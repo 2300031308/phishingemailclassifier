@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PhishShield AI</title>
+    <style>
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding: 40px;
+        }
+        textarea {
+            width: 80%;
+            height: 150px;
+            margin: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+        }
+        .result {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>PhishShield AI</h1>
+<p>Real-Time Email Threat Intelligence</p>
+
+<textarea id="emailInput" placeholder="Paste email here..."></textarea>
+<br>
+<button onclick="analyzeEmail()">Analyze</button>
+
+<div class="result" id="result"></div>
+
+<script>
+async function analyzeEmail() {
+    const email = document.getElementById("emailInput").value;
+
+    const response = await fetch("/analyze", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({email})
+    });
+
+    const data = await response.json();
+
+    document.getElementById("result").innerHTML = `
+        <h2>Threat Level: ${data.threat_level}</h2>
+        <h3>Risk Score: ${data.risk_score}%</h3>
+        <p>ML Prediction: ${data.ml_prediction}</p>
+        <p>Reasons:</p>
+        <ul>${data.reasons.map(r => "<li>"+r+"</li>").join("")}</ul>
+    `;
+}
+</script>
+
+</body>
+</html>

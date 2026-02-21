@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PhishShield AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="landing-container">
+
+    <div class="landing-card">
+        <h1>🔐 Phishing Email Classifier</h1>
+        <p>
+            AI-powered Gmail security system to detect phishing,
+            suspicious links and malicious emails in real time.
+        </p>
+
+        <a href="/gmail_login" class="google-btn">
+            🔑 Sign in with Google
+        </a>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="how-it-works">
+        <h2>How It Works</h2>
+        <div class="steps">
+            <div class="step">1️⃣ Secure Google Authentication</div>
+            <div class="step">2️⃣ AI scans subject, body, URLs & headers</div>
+            <div class="step">3️⃣ Risk score & threat level displayed instantly</div>
+        </div>
+    </div>
+
+    <!-- SECURITY NOTE -->
+    <div class="security-note">
+        🔒 Your emails are never stored permanently.
+        We use secure OAuth authentication and analyze messages in real-time only.
+    </div>
+
+</div>
+
+</body>
+</html>

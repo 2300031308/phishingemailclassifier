@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inbox - PhishShield AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h2>Inbox - AI Security View</h2>
+
+<table>
+    <tr>
+        <th>Sender</th>
+        <th>Subject</th>
+        <th>Threat Level</th>
+        <th>Risk Score</th>
+        <th>Action</th>
+    </tr>
+
+    {% for email in emails %}
+    <tr class="{{ email[3]|lower }}">
+        <td>{{ email[1] }}</td>
+        <td><a href="/email/{{ email[0] }}">{{ email[2] }}</a></td>
+        <td>{{ email[3] }}</td>
+        <td>{{ email[4] }}%</td>
+        <td>
+            {% if email[3] == "HIGH" %}
+                <a href="/delete/{{ email[0] }}" class="delete-btn">Delete</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>

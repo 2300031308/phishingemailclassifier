@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Detail – PhishShield AI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f1117;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 32px;
+      background: #161b27;
+      border-bottom: 1px solid #1e2535;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 16px; }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #64748b;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid #1e2535;
+      transition: all 0.15s;
+    }
+    .back-btn:hover { color: #38bdf8; border-color: #38bdf8; background: rgba(56,189,248,0.05); }
+
+    .header h1 { font-size: 16px; font-weight: 700; color: #38bdf8; }
+
+    .logout-btn {
+      background: #ef4444;
+      color: white;
+      padding: 8px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ── LAYOUT ── */
+    .main { padding: 32px; max-width: 1000px; margin: 0 auto; }
+
+    /* ── THREAT BANNER ── */
+    .threat-banner {
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border: 1px solid;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .banner-phishing {
+      background: rgba(239,68,68,0.08);
+      border-color: rgba(239,68,68,0.35);
+    }
+    .banner-suspicious {
+      background: rgba(245,158,11,0.08);
+      border-color: rgba(245,158,11,0.35);
+    }
+    .banner-legitimate {
+      background: rgba(34,197,94,0.07);
+      border-color: rgba(34,197,94,0.25);
+    }
+
+    .banner-icon { font-size: 32px; flex-shrink: 0; }
+
+    .banner-text h2 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .banner-text p  { font-size: 13px; color: #94a3b8; }
+
+    .banner-phishing  .banner-text h2 { color: #ef4444; }
+    .banner-suspicious .banner-text h2 { color: #f59e0b; }
+    .banner-legitimate .banner-text h2 { color: #22c55e; }
+
+    .banner-right { margin-left: auto; text-align: right; flex-shrink: 0; }
+    .risk-big { font-size: 36px; font-weight: 800; font-family: monospace; line-height: 1; }
+    .risk-label { font-size: 11px; color: #64748b; letter-spacing: 1px; text-transform: uppercase; margin-top: 3px; }
+
+    .banner-phishing  .risk-big { color: #ef4444; }
+    .banner-suspicious .risk-big { color: #f59e0b; }
+    .banner-legitimate .risk-big { color: #22c55e; }
+
+    /* ── GRID ── */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: #161b27;
+      border: 1px solid #1e2535;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid #1e2535;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #475569;
+      background: #1a2030;
+    }
+
+    .card-body { padding: 18px 20px; }
+
+    .meta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .meta-item {}
+    .meta-key {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 5px;
+      font-family: monospace;
+    }
+    .meta-val {
+      font-size: 13px;
+      font-weight: 500;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    .meta-val.addr { font-family: monospace; font-size: 12px; color: #94a3b8; }
+
+    /* ── SIGNAL TAGS ── */
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .tag {
+      font-size: 10px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .tag-urgency { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+    .tag-spoof   { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+    .tag-suspect { background: rgba(168,85,247,0.15); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
+
+    /* ── SCORE BAR ── */
+    .score-section { display: flex; flex-direction: column; gap: 10px; }
+
+    .score-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .score-num { font-size: 28px; font-weight: 800; font-family: monospace; }
+    .score-bar-bg {
+      height: 10px;
+      background: #1e2535;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .score-bar-fill { height: 100%; border-radius: 5px; transition: width 0.6s ease; }
+
+    .threat-badges { display: flex; gap: 10px; align-items: center; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+    .pred-phishing   { background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+    .pred-suspicious { background: rgba(245,158,11,0.12); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+    .pred-legitimate { background: rgba(34,197,94,0.12); color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
+
+    .threat-high   { background: #ef4444; color: #fff; }
+    .threat-medium { background: #f59e0b; color: #000; }
+    .threat-low    { background: #22c55e; color: #000; }
+    .threat-safe   { background: #1e2535; color: #475569; border: 1px solid #2d3748; }
+
+    /* ── REASONS ── */
+    .reasons-full { margin-bottom: 20px; }
+
+    .reasons-list { display: flex; flex-direction: column; gap: 6px; padding: 16px 20px; }
+
+    .reason-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border-left: 3px solid #1e2535;
+      background: #0f1117;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .reason-item.danger {
+      border-left-color: #ef4444;
+      color: #fca5a5;
+      background: rgba(239,68,68,0.04);
+    }
+    .reason-item.warn {
+      border-left-color: #f59e0b;
+      color: #fcd34d;
+      background: rgba(245,158,11,0.04);
+    }
+    .reason-item.info {
+      border-left-color: #38bdf8;
+      color: #7dd3fc;
+      background: rgba(56,189,248,0.04);
+    }
+
+    .reason-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+    .danger .reason-dot { background: #ef4444; }
+    .warn   .reason-dot { background: #f59e0b; }
+    .info   .reason-dot { background: #38bdf8; }
+    .reason-item:not(.danger):not(.warn):not(.info) .reason-dot { background: #475569; }
+
+    /* ── EMAIL BODY ── */
+    .body-card { margin-bottom: 20px; }
+
+    .body-text {
+      padding: 20px;
+      font-size: 13px;
+      line-height: 1.8;
+      color: #94a3b8;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .body-text::-webkit-scrollbar { width: 6px; }
+    .body-text::-webkit-scrollbar-track { background: #0f1117; }
+    .body-text::-webkit-scrollbar-thumb { background: #1e2535; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <a href="/gmail_inbox" class="back-btn">← Back to Inbox</a>
+    <h1>🛡️ Email Detail</h1>
+  </div>
+  <a href="/logout" class="logout-btn">Sign Out</a>
+</div>
+
+<div class="main">
+
+  {# Determine classification for styling #}
+  {% if email.classification == "PHISHING" %}
+    {% set banner_class = "banner-phishing" %}
+    {% set banner_icon  = "🚨" %}
+    {% set banner_msg   = "This email has been identified as a phishing attempt." %}
+    {% set pred_class   = "pred-phishing" %}
+    {% set bar_color    = "#ef4444" %}
+  {% elif email.classification == "SUSPICIOUS" %}
+    {% set banner_class = "banner-suspicious" %}
+    {% set banner_icon  = "⚠️" %}
+    {% set banner_msg   = "This email shows suspicious signals — treat with caution." %}
+    {% set pred_class   = "pred-suspicious" %}
+    {% set bar_color    = "#f59e0b" %}
+  {% else %}
+    {% set banner_class = "banner-legitimate" %}
+    {% set banner_icon  = "✅" %}
+    {% set banner_msg   = "No strong phishing indicators detected in this email." %}
+    {% set pred_class   = "pred-legitimate" %}
+    {% set bar_color    = "#22c55e" %}
+  {% endif %}
+
+  {% if email.threat == "HIGH" %}
+    {% set threat_class = "threat-high" %}
+  {% elif email.threat == "MEDIUM" %}
+    {% set threat_class = "threat-medium" %}
+  {% elif email.threat == "LOW" %}
+    {% set threat_class = "threat-low" %}
+  {% else %}
+    {% set threat_class = "threat-safe" %}
+  {% endif %}
+
+  <!-- THREAT BANNER -->
+  <div class="threat-banner {{ banner_class }}">
+    <div class="banner-icon">{{ banner_icon }}</div>
+    <div class="banner-text">
+      <h2>{{ email.classification }}</h2>
+      <p>{{ banner_msg }}</p>
+    </div>
+    <div class="banner-right">
+      <div class="risk-big">{{ email.score }}%</div>
+      <div class="risk-label">Risk Score</div>
+    </div>
+  </div>
+
+  <!-- META + SCORE GRID -->
+  <div class="detail-grid">
+
+    <!-- Sender / Receiver / Subject -->
+    <div class="card">
+      <div class="card-header">Email Metadata</div>
+      <div class="card-body">
+        <div class="meta-row">
+          <div class="meta-item">
+            <div class="meta-key">From</div>
+            <div class="meta-val">
+              {{ email.sender.split('<')[0].strip() if '<' in email.sender else email.sender }}
+            </div>
+            {% if '<' in email.sender %}
+            <div class="meta-val addr">
+              {{ email.sender.split('<')[1].replace('>', '').strip() }}
+            </div>
+            {% endif %}
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">To</div>
+            <div class="meta-val addr">{{ email.receiver }}</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Subject</div>
+            <div class="meta-val">{{ email.subject }}</div>
+            {# Show signal tags based on reasons #}
+            {% set reasons_text = email.reasons | join(' ') | lower %}
+            <div class="tags">
+              {% if 'urgency' in reasons_text or 'urgent' in reasons_text %}
+                <span class="tag tag-urgency">Urgency</span>
+              {% endif %}
+              {% if 'spoof' in reasons_text or 'self-send' in reasons_text %}
+                <span class="tag tag-spoof">Spoof</span>
+              {% endif %}
+              {% if email.classification == 'SUSPICIOUS' %}
+                <span class="tag tag-suspect">Suspicious</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Score + Verdict -->
+    <div class="card">
+      <div class="card-header">Threat Assessment</div>
+      <div class="card-body">
+        <div class="score-section">
+          <div class="score-row">
+            <div>
+              <div class="meta-key" style="margin-bottom:4px">Risk Score</div>
+              <div class="score-num" style="color:{{ bar_color }}">{{ email.score }}%</div>
+            </div>
+          </div>
+          <div class="score-bar-bg">
+            <div class="score-bar-fill"
+                 style="width:{{ email.score }}%; background:{{ bar_color }};"></div>
+          </div>
+          <div class="meta-key">Verdict</div>
+          <div class="threat-badges">
+            <span class="badge {{ pred_class }}">{{ email.classification }}</span>
+            <span class="badge {{ threat_class }}">{{ email.threat }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REASONS -->
+  <div class="card reasons-full">
+    <div class="card-header">Why This Score — Signal Breakdown</div>
+    <div class="reasons-list">
+      {% for reason in email.reasons %}
+        {% set r = reason | lower %}
+        {% if '⚠️' in reason or 'spoof' in r or 'self-send' in r or 'phishing risk' in r %}
+          <div class="reason-item danger">
+            <div class="reason-dot"></div>
+            <span>{{ reason }}</span>
+          </div>
+        {% elif 'urgency' in r or 'urgent' in r or 'credential' in r or 'suspicious' in r %}
+          <div class="reason-item warn">
+            <div class="reason-dot"></div>
+            <span>{{ reason }}</span>
+          </div>
+        {% elif 'url' in r or 'link' in r or 'domain' in r %}
+          <div class="reason-item info">
+            <div class="reason-dot"></div>
+            <span>{{ reason }}</span>
+          </div>
+        {% else %}
+          <div class="reason-item">
+            <div class="reason-dot"></div>
+            <span>{{ reason }}</span>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- EMAIL BODY -->
+  <div class="card body-card">
+    <div class="card-header">Email Body</div>
+    <div class="body-text">{{ email.body if email.body else "No body content available." }}</div>
+  </div>
+
+</div>
+</body>
+</html>
